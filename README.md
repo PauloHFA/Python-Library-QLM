@@ -1,140 +1,121 @@
-# Python-Library-QLM
-A Python library for simulating quantum computing operations, implementing various quantum gates and qubits for learning and experimentation. This library is designed to provide an intuitive interface for creating and manipulating quantum states, enabling users to explore quantum algorithms and operations.
+# Python-Library-QLM (Quantum Library)
 
-Documentação dos Gates Quânticos
+[![CI/CD Pipeline](https://github.com/PauloHFA/Python-Library-QLM/actions/workflows/ci.yml/badge.svg)](https://github.com/PauloHFA/Python-Library-QLM/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Python Version](https://img.shields.io/badge/python-3.8%2B-blue.svg)](https://www.python.org/)
 
-QuantumGate
-Classe base para portas quânticas.
+Uma biblioteca Python leve e modular desenvolvida para a simulação de operações de **computação quântica**, implementação de portas lógicas quânticas, manipulação de qubits baseada em vetores de estado (`statevector`) e execução de algoritmos quânticos fundamentais para aprendizado, experimentação e pesquisa.
 
-Métodos Estáticos
-apply(matrix, state)
-Aplica uma porta quântica representada por uma matriz ao estado do qubit.
+---
 
-Parâmetros:
-matrix: matriz que representa a porta quântica.
-state: estado do qubit a ser transformado.
+## 🔬 Fundamentos de Computação Quântica na Biblioteca
 
-Retorno:
-O novo estado do qubit após a aplicação da porta.
+### 1. O Qubit e Vetores de Estado
+Diferente da computação clássica onde o bit assume estritamente 0 ou 1, um **qubit** (bit quântico) pode existir em uma **superposição** linear de estados base $|0\rangle$ e $|1\rangle$:
 
-# HadamardGate
-Classe que representa a porta Hadamard.
+$$|\psi\rangle = \alpha|0\rangle + \beta|1\rangle$$
 
-Métodos Estáticos
-get_matrix()
-Retorna a matriz da porta Hadamard.
-Retorno:
-[[1 / √2, 1 / √2], [1 / √2, -1 / √2]]
+Onde $\alpha$ e $\beta$ são números complexos que representam as amplitudes de probabilidade. A condição fundamental de normalização exige que a soma das probabilidades seja igual a 1:
 
-# PauliXGate
-Classe que representa a porta Pauli-X (NOT quântico).
+$$|\alpha|^2 + |\beta|^2 = 1$$
 
-Métodos Estáticos
-get_matrix()
-Retorna a matriz da porta Pauli-X.
-Retorno:
-[[0, 1], [1, 0]]
+Na biblioteca, o estado do qubit é representado internamente utilizando vetores complexos do NumPy (`np.complex128`), garantindo precisão matemática e suporte a operações lineares.
 
-# PauliYGate
-Classe que representa a porta Pauli-Y.
+### 2. Medição e Colapso da Função de Onda
+Quando realizamos uma medição em um qubit no estado $|\psi\rangle = \alpha|0\rangle + \beta|1\rangle$:
+* O resultado observado é `0` com probabilidade $|\alpha|^2$.
+* O resultado observado é `1` com probabilidade $|\beta|^2$.
+* **Colapso Quântico**: No momento da medição, o estado quântico sofre um colapso irreversível para o autovestado correspondente ao resultado medido (`|0⟩` ou `|1⟩`). Medições subsequentes no mesmo qubit retornarão deterministicamente o estado colapsado.
 
-Métodos Estáticos
-get_matrix()
-Retorna a matriz da porta Pauli-Y.
-Retorno:
-[[0, -1j], [1j, 0]]
+### 3. Portas Quânticas como Operadores Unitários
+As operações quânticas (portas) são representadas por matrizes **unitárias** $U$ ($U^\dagger U = I$). Quando uma porta é aplicada a um qubit, a transformação linear é dada por:
 
-# PauliZGate
-Classe que representa a porta Pauli-Z.
+$$|\psi'\rangle = U |\psi\rangle$$
 
-Métodos Estáticos
-get_matrix()
-Retorna a matriz da porta Pauli-Z.
-Retorno:
-[[1, 0], [0, -1]]
+Para sistemas com múltiplos qubits, a aplicação simultânea ou o espaço de estados combinado é construído utilizando o **Produto de Kronecker** ($\otimes$), permitindo simular portas emaranhadoras e circuitos com múltiplos registradores.
 
-# CNOTGate
-Classe que representa a porta CNOT (Controlled-NOT).
+---
 
-Métodos Estáticos
-apply(control, target)
-Aplica a porta CNOT, invertendo o qubit alvo se o qubit de controle estiver no estado |1⟩.
-Parâmetros:
-control: estado do qubit de controle (0 ou 1).
-target: estado do qubit alvo (0 ou 1).
-Retorno:
-O novo estado dos qubits de controle e alvo.
+## ⚙️ Instalação
 
-# TGate
-Classe que representa a porta T (Phase rotation).
+Clone o repositório e instale o pacote em modo editável junto com as dependências (NumPy):
 
-Métodos Estáticos
-get_matrix()
-Retorna a matriz da porta T.
-Retorno:
-[[1, 0], [0, e^(iπ/4)]]
+```bash
+git clone https://github.com/PauloHFA/Python-Library-QLM.git
+cd Python-Library-QLM
+pip install -e .
+```
 
-# SGate
-Classe que representa a porta S.
+---
 
-Métodos Estáticos
-get_matrix()
-Retorna a matriz da porta S.
-Retorno:
-[[1, 0], [0, 1j]]
+## 📚 Referência de Portas Quânticas
 
-# RotationXGate
-Classe que representa a porta de rotação em torno do eixo X.
-Métodos Estáticos
-get_matrix(theta)
-Retorna a matriz da porta Rx para o ângulo θ.
-Parâmetros:
-theta: ângulo de rotação em radianos.
+### Portas de 1 Qubit
+* **`HadamardGate` (H)**: Cria superposição uniforme a partir de estados computacionais.
+  $$\frac{1}{\sqrt{2}} \begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}$$
+* **`PauliXGate` (X / NOT)**: Inverte os estados $|0\rangle$ e $|1\rangle$ (equivalente à porta NOT clássica).
+  $$\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$$
+* **`PauliYGate` (Y)**: Rotação no eixo Y com operador complexo.
+  $$\begin{pmatrix} 0 & -i \\ i & 0 \end{pmatrix}$$
+* **`PauliZGate` (Z)**: Inverte a fase do estado $|1\rangle$.
+  $$\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}$$
+* **`TGate` & `SGate`**: Portas de rotação de fase ($T = \pi/4$, $S = \pi/2$).
+* **`RotationXGate` / `RotationYGate` / `RotationZGate`**: Portas de rotação parametrizadas $R_x(\theta)$, $R_y(\theta)$, $R_z(\theta)$.
 
-# RotationYGate
-Classe que representa a porta de rotação em torno do eixo Y.
+### Portas Multi-Qubit
+* **`CNOTGate` (Controlled-NOT)**: Inverte o qubit alvo se e somente se o qubit de controle for $|1\rangle$ (Matriz $4 \times 4$).
+* **`SWAPGate`**: Troca o estado de dois qubits (Matriz $4 \times 4$).
+* **`ToffoliGate` (CCNOT)**: Porta controlada por dois qubits com inversão no alvo (Matriz $8 \times 8$).
 
-Métodos Estáticos
-get_matrix(theta)
-Retorna a matriz da porta Ry para o ângulo θ.
-Parâmetros:
-theta: ângulo de rotação em radianos.
+---
 
-# RotationZGate
-Classe que representa a porta de rotação em torno do eixo Z.
-Métodos Estáticos
-get_matrix(theta)
-Retorna a matriz da porta Rz para o ângulo θ.
-Parâmetros:
-theta: ângulo de rotação em radianos.
+## 🚀 Algoritmos Quânticos Implementados
 
-# SWAPGate
-Classe que representa a porta SWAP.
+### 1. Algoritmo de Grover (`GroverAlgorithm`)
+Algoritmo quântico que realiza uma busca não estruturada em um espaço de $N = 2^n$ itens com complexidade de tempo de $O(\sqrt{N})$, uma aceleração quadrática em relação à busca clássica $O(N)$.
+* Utiliza superposição inicial uniforme via $H^{\otimes n}$, o Oráculo de marcação do estado alvo e o operador de difusão de Grover: $H^{\otimes n}(2|0\rangle\langle0| - I)H^{\otimes n}$.
 
-Métodos Estáticos
-apply(qubit1, qubit2)
-Troca o estado de dois qubits.
-Parâmetros:
-qubit1: estado do primeiro qubit.
-qubit2: estado do segundo qubit.
-Retorno:
-Os novos estados dos qubits trocados.
+### 2. Algoritmo de Shor (`ShorAlgorithm`)
+Algoritmo quântico para fatoração eficiente de números inteiros em tempo polinomial. A biblioteca implementa a sub-rotina de busca de período modular ($a^r \equiv 1 \pmod N$) e extração de fatores primos via Máximo Divisor Comum (GCD).
 
-# Como Usar
-Para usar estas portas quânticas, você pode importar as classes necessárias e aplicar as portas ao estado de um qubit como no exemplo abaixo:
+---
+
+## 💻 Exemplo de Uso Prático
 
 ```python
-from Quantum_lib import HadamardGate, Qubit
+from Quantum_lib import Qubit, HadamardGate
 
-# Usando a classe Qubit diretamente
+# 1. Criando e manipulando um Qubit individual
 qubit = Qubit()
-qubit.apply_hadamard()
-print("Estado em superposição:", qubit.state)
-resultado = qubit.measure()
-print("Resultado da medição:", resultado)
+print("Estado inicial:", qubit.state)  # [1.+0.j, 0.+0.j] (|0⟩)
 
-# Ou aplicando a porta diretamente ao vetor de estado
-state = [1, 0]  # |0⟩
-new_state = HadamardGate.apply(HadamardGate.get_matrix(), state)
-print("Novo estado após Hadamard:", new_state)
+# Aplicando a porta Hadamard para gerar superposição
+qubit.apply_hadamard()
+print("Após Hadamard (Superposição):", qubit.state)
+
+# Realizando a medição (colapsa o estado para 0 ou 1)
+resultado = qubit.measure()
+print("Resultado da medição colapsada:", resultado)
+
+# 2. Aplicando portas diretamente via matrizes unitárias
+state = [1.0, 0.0]  # |0⟩
+h_matrix = HadamardGate.get_matrix()
+new_state = HadamardGate.apply(h_matrix, state)
+print("Vetor transformado:", new_state)
 ```
+
+---
+
+## 🧪 Executando os Testes
+
+O projeto utiliza `pytest` para testes unitários abrangentes cobrindo portas, qubits e algoritmos:
+
+```bash
+pytest
+```
+
+---
+
+## 📄 Licença
+
+Distribuído sob a licença **MIT**. Veja o arquivo `LICENSE` para mais detalhes.
