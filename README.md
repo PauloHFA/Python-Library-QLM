@@ -121,16 +121,20 @@ Retorno:
 Os novos estados dos qubits trocados.
 
 # Como Usar
-Para usar estas portas quânticas, você pode importar as classes necessárias e aplicar as portas ao estado de um 
+Para usar estas portas quânticas, você pode importar as classes necessárias e aplicar as portas ao estado de um qubit como no exemplo abaixo:
 
-qubit como no exemplo abaixo:
+```python
+from Quantum_lib import HadamardGate, Qubit
 
-python
-from gates import HadamardGate
+# Usando a classe Qubit diretamente
+qubit = Qubit()
+qubit.apply_hadamard()
+print("Estado em superposição:", qubit.state)
+resultado = qubit.measure()
+print("Resultado da medição:", resultado)
 
-# Estado inicial do qubit
+# Ou aplicando a porta diretamente ao vetor de estado
 state = [1, 0]  # |0⟩
-
-# Aplica a porta Hadamard
 new_state = HadamardGate.apply(HadamardGate.get_matrix(), state)
-print(new_state)  # Mostra o novo estado do qubit
+print("Novo estado após Hadamard:", new_state)
+```

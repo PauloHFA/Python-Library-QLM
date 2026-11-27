@@ -1,86 +1,81 @@
-import math
+# Quantum_lib/grover.py
+
 import numpy as np
+
 from .gates import HadamardGate
 
+
 class GroverAlgorithm:
-    """Classe que implementa o algoritmo de Grover para busca em um espaço de estados."""
+    """Classe que implementa o algoritmo de Grover para busca em um espaço de estados de n qubits."""
     
     def __init__(self, n):
         """
         Inicializa o algoritmo de Grover.
-        
         :param n: Número de qubits
         """
         self.n = n
+        self.dim = 2 ** n
         self.target_state = None
         self.state = None
     
     def initialize(self):
-        """Inicializa os qubits em estado |s⟩ (superposição igual)."""
-        # Inicializa os estados em |0⟩
-        self.state = [0] * (2**self.n)
-        self.state[0] = 1  # Inicia no estado |0...0⟩
+        """Inicializa os qubits em superposição igual uniforme (|s⟩)."""
+        # Inicia no estado |0...0⟩
+        self.state = np.zeros(self.dim, dtype=complex)
+        self.state[0] = 1.0 + 0j
 
-        # Aplica Hadamard a todos os qubits
-        for i in range(2**self.n):
-            self.state[i] = HadamardGate.apply(HadamardGate.get_matrix(), self.state)
+        # Aplica Hadamard a todos os qubits (H^{\otimes n})
+        h_single = HadamardGate.get_matrix()
+        h_n = h_single
+        for _ in range(self.n - 1):
+            h_n = np.kron(h_n, h_single)
+            
+        self.state = np.dot(h_n, self.state)
 
     def set_target(self, target):
         """
         Define o estado alvo para a busca.
-        
         :param target: Estado alvo (inteiro representando o índice do estado)
         """
-        if target < 0 or target >= 2**self.n:
+        if target < 0 or target >= self.dim:
             raise ValueError("O estado alvo deve estar dentro do espaço de estados.")
         self.target_state = target
     
     def oracle(self):
-        """Implementa o oráculo que marca o estado alvo."""
+        """Implementa o oráculo que inverte o sinal do estado alvo."""
         if self.target_state is None:
             raise ValueError("O estado alvo não foi definido.")
-        
-        # Inverte o sinal do estado alvo
-        target_index = self.target_state
-        self.state[target_index] = -self.state[target_index]
+        self.state[self.target_state] = -self.state[self.target_state]
 
     def diffusion_operator(self):
-        """Aplica a operação de difusão (ou reflexão)."""
-        # Aplica a porta Hadamard
-        for i in range(self.n):
-            self.state = HadamardGate.apply(HadamardGate.get_matrix(), self.state)
+        r"""Aplica a operação de difusão de Grover: H^{\otimes n} (2|0><0| - I) H^{\otimes n}."""
+        h_single = HadamardGate.get_matrix()
+        h_n = h_single
+        for _ in range(self.n - 1):
+            h_n = np.kron(h_n, h_single)
+            
+        # 1. Aplica H^{\otimes n}
+        self.state = np.dot(h_n, self.state)
         
-        # Reflete em torno do estado médio
-        mean = sum(self.state) / len(self.state)
-        self.state = [2 * mean - amplitude for amplitude in self.state]
+        # 2. Inversão em torno do estado |0...0⟩ (2|0><0| - I)
+        self.state[1:] = -self.state[1:]
         
-        # Aplica a porta Hadamard novamente
-        for i in range(self.n):
-            self.state = HadamardGate.apply(HadamardGate.get_matrix(), self.state)
+        # 3. Aplica H^{\otimes n} novamente
+        self.state = np.dot(h_n, self.state)
 
     def grover_iteration(self):
         """Executa uma iteração do algoritmo de Grover."""
-        self.oracle()              # Aplica o oráculo
-        self.diffusion_operator()  # Aplica a operação de difusão
+        self.oracle()
+        self.diffusion_operator()
 
     def run(self, iterations):
-        """
-        Executa o algoritmo de Grover por um número específico de iterações.
-        
-        :param iterations: Número de iterações do algoritmo de Grover
-        """
-        self.initialize()  # Inicializa os qubits
+        """Executa o algoritmo de Grover por um número específico de iterações."""
+        self.initialize()
         for _ in range(iterations):
-            self.grover_iteration()  # Executa as iterações
+            self.grover_iteration()
 
     def measure(self):
-        """Mede o estado final dos qubits."""
-        probabilities = [abs(amplitude)**2 for amplitude in self.state]
-        return np.random.choice(range(2**self.n), p=probabilities)
-
-# Exemplo de uso:
-# grover = GroverAlgorithm(n=2)
-# grover.set_target(3)  # Defina o estado alvo
-# grover.run(iterations=1)  # Execute o algoritmo
-# result = grover.measure()  # Medir o estado
-# print("Estado medido:", result)
+        """Mede o estado final dos qubits com base nas probabilidades."""
+        probabilities = np.abs(self.state) ** 2
+        probabilities /= np.sum(probabilities)  # Garante soma 1
+        return int(np.random.choice(range(self.dim), p=probabilities))

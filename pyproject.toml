@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "Quantum_lib"
+version = "0.1.0"
+description = "Uma biblioteca para programação quântica com implementação de portas quânticas e algoritmos."
+readme = "README.md"
+requires-python = ">=3.8"
+authors = [
+    { name = "Paulo Henrique", email = "paulo.henrique@gmail.com" }
+]
+license = { text = "MIT" }
+dependencies = [
+    "numpy>=1.20.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-cov>=4.0.0",
+    "ruff>=0.1.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+ignore = ["N999"]

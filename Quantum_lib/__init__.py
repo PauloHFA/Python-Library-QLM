@@ -8,37 +8,37 @@ Este pacote contém implementações de portas quânticas, qubits e algoritmos q
 
 # Importando as classes de portas quânticas
 from .gates import (
+    CNOTGate,
     HadamardGate,
     PauliXGate,
     PauliYGate,
     PauliZGate,
-    CNOTGate,
-    TGate,
-    SGate,
     RotationXGate,
     RotationYGate,
     RotationZGate,
+    SGate,
     SWAPGate,
+    TGate,
 )
-
-from .qubit import Quibit
-# Se você tiver os algoritmos Grover e Shor, também importe-os
-# from .grover import GroverAlgorithm
-# from .shor import ShorAlgorithm
+from .grover import GroverAlgorithm
+from .qubit import Qubit
+from .shor import ShorAlgorithm
 
 __all__ = [
+    "CNOTGate",
+    "GroverAlgorithm",
     "HadamardGate",
     "PauliXGate",
     "PauliYGate",
     "PauliZGate",
-    "CNOTGate",
-    "TGate",
-    "SGate",
+    "QuantumGate",
+    "Qubit",
     "RotationXGate",
     "RotationYGate",
     "RotationZGate",
+    "SGate",
     "SWAPGate",
-    "Quibit",
-    # "GroverAlgorithm",  # Descomente se adicionar o Grover
-    # "ShorAlgorithm",    # Descomente se adicionar o Shor
+    "ShorAlgorithm",
+    "TGate",
+    "ToffoliGate",
 ]

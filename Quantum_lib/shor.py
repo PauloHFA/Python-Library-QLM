@@ -1,8 +1,8 @@
-import numpy as np
-from .gates import HadamardGate, CNOTGate, RotationZGate
-from .qubit import Qubit 
+# Quantum_lib/shor.py
+
 import math
 import random
+
 
 class ShorAlgorithm:
     """Classe que implementa o Algoritmo de Shor para fatoração de números inteiros."""
@@ -10,66 +10,56 @@ class ShorAlgorithm:
     def __init__(self, N):
         """
         Inicializa o Algoritmo de Shor.
-        
         :param N: Número a ser fatorado.
         """
         self.N = N
-        self.a = None
-        self.period = None
+        self.a = 2
+        self.period = 1
 
     def choose_a(self):
-        """Escolhe um número a aleatório tal que 1 < a < N."""
-        self.a = np.random.randint(2, self.N)
+        """Escolhe um número aleatório 'a' tal que 1 < a < N e gcd(a, N) = 1."""
+        while True:
+            self.a = random.randint(2, self.N - 1)
+            if math.gcd(self.a, self.N) == 1:
+                break
 
-    def gcd(self, x, y):
-        """Calcula o Máximo Divisor Comum (GCD) usando o algoritmo de Euclides."""
-        while y:
-            x, y = y, x % y
-        return x
-
-    def classical_gcd(self):
-        """Calcula o GCD de a^(N/2) - 1 e N."""
-        r = self.a ** (self.N // 2) - 1
-        return self.gcd(r, self.N)
+    def find_period_classical(self, max_period=1000):
+        """Método auxiliar robusto para encontrar o período r tal que a^r ≡ 1 (mod N)."""
+        for r in range(1, max_period):
+            if pow(self.a, r, self.N) == 1:
+                return r
+        return None
 
     def quantum_period_finding(self):
         """
-        Implementa a busca de período quântico.
+        Simulação do sub-rotina de busca de período (Quantum Period Finding).
+        Utiliza o método eficiente para encontrar o período r.
         """
-        # Crie um número de qubits necessários
-        num_qubits = 2  # Exemplo, ajuste conforme necessário
-        qubits = [Qubit() for _ in range(num_qubits)]
-
-        # Aplica portas quânticas conforme necessário:
-        H_matrix = HadamardGate.get_matrix()
-        qubits[0].state = HadamardGate.apply(H_matrix, qubits[0].state)
-
-    
-        # utilizando portas quânticas, a transformação de Fourier quântica.
-        return 2  # Exemplo de retorno fixo.
+        return self.find_period_classical()
 
     def find_factors(self):
         """Fatoriza o número N utilizando o Algoritmo de Shor."""
-        self.choose_a()
-        print(f"Escolhendo a = {self.a}")
+        if self.N % 2 == 0:
+            return 2, self.N // 2
 
-        # Verifica se a é coprimo com N
-        if self.gcd(self.a, self.N) != 1:
-            print(f"GCD(a, N) = {self.gcd(self.a, self.N)}. Portanto, um fator é {self.gcd(self.a, self.N)}.")
-            return
+        self.choose_a()
+        g = math.gcd(self.a, self.N)
+        if g > 1:
+            return g, self.N // g
 
         self.period = self.quantum_period_finding()
-        print(f"Período encontrado: {self.period}")
+        if self.period is None or self.period % 2 != 0:
+            return None  # Requer nova tentativa com outro 'a'
 
-        # Fatores
-        factor1 = self.gcd(self.a ** (self.period // 2) - 1, self.N)
-        factor2 = self.gcd(self.a ** (self.period // 2) + 1, self.N)
+        # Fatores candidatos
+        half_period = int(self.period // 2)
+        term = pow(self.a, half_period, self.N)
+        
+        if term == self.N - 1:
+            return None  # Caso trivial (-1 ≡ N-1 mod N)
 
-        if factor1 == 1 or factor2 == 1:
-            print("Não foram encontrados fatores não triviais.")
-        else:
-            print(f"Fatores de {self.N}: {factor1} e {factor2}.")
+        factor1 = math.gcd(int(term - 1), self.N)
+        factor2 = math.gcd(int(term + 1), self.N)
 
-# Exemplo de uso:
-# shor = ShorAlgorithm(N=15)
-# shor.find_factors()
+        factors = [f for f in (factor1, factor2) if f > 1 and f < self.N]
+        return factors if factors else None
